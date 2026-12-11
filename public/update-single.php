@@ -10,13 +10,19 @@ require "../config.php";
 require "../common.php";
 
 if (isset($_POST['submit'])) {
-  if (!hash_equals($_SESSION['csrf'], $_POST['csrf'])) die();
+  require_csrf_token();
+  $target_id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+  $submitted_id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+  if ($target_id === false || $submitted_id === false || $target_id !== $submitted_id) {
+    http_response_code(400);
+    exit('Invalid user ID');
+  }
 
   try {
     $connection = new PDO($dsn, $username, $password, $options);
 
     $user =[
-      "id"        => $_POST['id'],
+      "id"        => $target_id,
       "firstname" => $_POST['firstname'],
       "lastname"  => $_POST['lastname'],
       "email"     => $_POST['email'],
@@ -26,8 +32,7 @@ if (isset($_POST['submit'])) {
     ];
 
     $sql = "UPDATE users 
-            SET id = :id, 
-              firstname = :firstname, 
+            SET firstname = :firstname, 
               lastname = :lastname, 
               email = :email, 
               age = :age, 
@@ -38,23 +43,24 @@ if (isset($_POST['submit'])) {
   $statement = $connection->prepare($sql);
   $statement->execute($user);
   } catch(PDOException $error) {
-      echo $sql . "<br>" . $error->getMessage();
+      database_failure();
   }
 }
   
 if (isset($_GET['id'])) {
   try {
     $connection = new PDO($dsn, $username, $password, $options);
-    $id = $_GET['id'];
+    $id = filter_var($_GET['id'], FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+    if ($id === false) { http_response_code(400); exit('Invalid user ID'); }
 
     $sql = "SELECT * FROM users WHERE id = :id";
     $statement = $connection->prepare($sql);
-    $statement->bindValue(':id', $id);
+    $statement->bindValue(':id', $id, PDO::PARAM_INT);
     $statement->execute();
     
     $user = $statement->fetch(PDO::FETCH_ASSOC);
   } catch(PDOException $error) {
-      echo $sql . "<br>" . $error->getMessage();
+      database_failure();
   }
 } else {
     echo "Something went wrong!";
