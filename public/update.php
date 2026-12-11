@@ -17,7 +17,7 @@ try {
 
   $result = $statement->fetchAll();
 } catch(PDOException $error) {
-  echo $sql . "<br>" . $error->getMessage();
+  database_failure();
 }
 ?>
 <?php require "templates/header.php"; ?>

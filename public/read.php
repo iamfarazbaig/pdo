@@ -10,7 +10,7 @@ require "../config.php";
 require "../common.php";
 
 if (isset($_POST['submit'])) {
-  if (!hash_equals($_SESSION['csrf'], $_POST['csrf'])) die();
+  require_csrf_token();
 
   try  {
     $connection = new PDO($dsn, $username, $password, $options);
@@ -26,7 +26,7 @@ if (isset($_POST['submit'])) {
 
     $result = $statement->fetchAll();
   } catch(PDOException $error) {
-      echo $sql . "<br>" . $error->getMessage();
+      database_failure();
   }
 }
 ?>

@@ -15,5 +15,7 @@ try {
     
     echo "Database and table users created successfully.";
 } catch(PDOException $error) {
-    echo $sql . "<br>" . $error->getMessage();
+    error_log('Database installation failed');
+    http_response_code(500);
+    exit('Database installation failed');
 }

@@ -11,10 +11,7 @@ $success = null;
 $result = array();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  if (!isset($_POST['csrf']) || !is_string($_POST['csrf']) || !hash_equals($_SESSION['csrf'], $_POST['csrf'])) {
-    http_response_code(403);
-    exit('Invalid CSRF token');
-  }
+  require_csrf_token();
   $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
   if ($id === false) {
     http_response_code(400);
@@ -32,9 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $success = "User successfully deleted";
   } catch(PDOException $error) {
-    error_log($error->getMessage());
-    http_response_code(500);
-    exit("Database operation failed");
+    database_failure();
   }
 }
 
@@ -48,9 +43,7 @@ try {
 
   $result = $statement->fetchAll();
 } catch(PDOException $error) {
-  error_log($error->getMessage());
-    http_response_code(500);
-    exit("Database operation failed");
+  database_failure();
 }
 ?>
 <?php require "templates/header.php"; ?>

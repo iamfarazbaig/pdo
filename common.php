@@ -20,3 +20,21 @@ if (empty($_SESSION['csrf'])) {
 function escape($html) {
     return htmlspecialchars($html, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
 }
+
+function valid_csrf_token($token) {
+    return is_string($token) && isset($_SESSION['csrf']) && is_string($_SESSION['csrf'])
+        && hash_equals($_SESSION['csrf'], $token);
+}
+
+function require_csrf_token() {
+    if (!valid_csrf_token($_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        exit('Invalid CSRF token');
+    }
+}
+
+function database_failure() {
+    error_log('Database operation failed');
+    http_response_code(500);
+    exit('Database operation failed');
+}
